@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: imposed-racing-android-${{ github.run_id }}
@@ -94,11 +95,28 @@ jobs:
           test -d "$ANDROID_HOME/ndk/23.2.8568313"
           test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
 
-      - name: Prepare Android debug signing
+      - name: Restore or create stable Android debug signing key
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
+          API_URL="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          ARTIFACT_ID="$(curl --fail --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$API_URL/actions/artifacts?per_page=100" \
+            | jq -r '[.artifacts[] | select(.name == "imposed-racing-debug-keystore" and .expired == false)] | sort_by(.created_at) | last | .id // empty')"
+          if [[ -n "$ARTIFACT_ID" ]]; then
+            if curl --fail --silent --show-error --location \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "$API_URL/actions/artifacts/$ARTIFACT_ID/zip" \
+              -o "$RUNNER_TEMP/debug-keystore.zip"; then
+              unzip -p "$RUNNER_TEMP/debug-keystore.zip" imposed-racing-debug.keystore > "$HOME/.android/debug.keystore" || true
+            fi
+          fi
           if [[ ! -s "$HOME/.android/debug.keystore" ]]; then
             keytool -genkeypair -v \
               -keystore "$HOME/.android/debug.keystore" \
@@ -108,7 +126,8 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-          test -s "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/imposed-racing-debug.keystore"
 
       - name: Configure Godot Android export paths
         shell: bash
@@ -184,6 +203,16 @@ jobs:
           sha256sum build/ImposedRacing-debug.apk | tee build/ImposedRacing-debug.apk.sha256
           ls -lh build/ImposedRacing-debug.apk build/ImposedRacing-debug.apk.sha256
 
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -191,7 +220,6 @@ jobs:
           name: imposed-racing-build-diagnostics
           path: |
             source/build/*.log
-            source/.godot/
           if-no-files-found: ignore
           retention-days: 7
 
