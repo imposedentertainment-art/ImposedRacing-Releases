@@ -215,11 +215,11 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | tee -a build/apk-verification.log
+          printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
           grep -q "package: name='com.imposedentertainment.racing' versionCode='1' versionName='1.0.0'" <<< "$BADGING"
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
           PERMISSIONS="$("$BUILD_TOOLS/aapt" dump permissions "$APK")"
-          printf '%s\\n' "$PERMISSIONS" | tee -a build/apk-verification.log
+          printf '%s\n' "$PERMISSIONS" | tee -a build/apk-verification.log
           if grep -q "android.permission.INTERNET" <<< "$PERMISSIONS"; then
             echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
             exit 1
