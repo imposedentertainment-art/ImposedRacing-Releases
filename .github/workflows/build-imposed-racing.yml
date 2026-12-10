@@ -18,6 +18,7 @@ name: Build Imposed Racing Android
 # Final 1.1.0 visual pass: distinct car silhouettes, batched road meshes, and corrected UI line breaks.
 # Use apkanalyzer for manifest permissions; aapt dump permissions rejects Android's boolean uses-feature attributes.
 # Assert Apex, Tempest and Solstice generate separate body silhouettes.
+# Check offline permissions using aapt badging and the exact export preset; Android's manifest dumper rejects Godot's boolean uses-feature metadata.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
@@ -233,11 +234,79 @@ jobs:
           printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
           grep -q "package: name='com.imposedentertainment.racing' versionCode='2' versionName='1.1.0'" <<< "$BADGING"
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
-          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-          test -x "$APK_ANALYZER"
-          MANIFEST="$("$APK_ANALYZER" manifest print "$APK")"
-          printf '%s\n' "$MANIFEST" | tee -a build/apk-verification.log
-          if grep -q "android.permission.INTERNET" <<< "$MANIFEST"; then
+          grep -q '^permissions/internet=false
+            echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
+            exit 1
+          fi
+
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+ export_presets.cfg
+          grep -q '^permissions/access_network_state=false
+            echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
+            exit 1
+          fi
+
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+ export_presets.cfg
+          if grep -q "uses-permission: name='android.permission.INTERNET'" <<< "$BADGING"; then
             echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
             exit 1
           fi
