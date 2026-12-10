@@ -125,6 +125,26 @@ jobs:
             exit 1
           fi
           echo "Verified CC0 Spectral GT RS model asset."
+      - name: Download two additional CC0 GT body models
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source/assets/models
+          BASE="https://www.innerscene.com/api/library"
+          curl --fail --silent --show-error --location --retry 1 --connect-timeout 8 --max-time 35 "$BASE/gt-endurance-race-car-generic-numbers-blank-8da589c4/download" -o source/assets/models/tempest_gt_endurance.glb
+          curl --fail --silent --show-error --location --retry 1 --connect-timeout 8 --max-time 35 "$BASE/generic-1990s-japanese-style-sports-coupe-ace64592/download" -o source/assets/models/solstice_90s_coupe.glb
+          for model in source/assets/models/tempest_gt_endurance.glb source/assets/models/solstice_90s_coupe.glb; do
+            test "$(stat -c%s "$model")" -gt 1000000
+            magic="$(head -c 4 "$model")"
+            if [[ "$magic" != "glTF" ]]; then
+              echo "::error::Unexpected GLB payload for $model"
+              file "$model"
+              exit 1
+            fi
+            sha256sum "$model"
+          done
+          echo "Downloaded the unbranded CC0 GT endurance and 1990s coupe models."
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
