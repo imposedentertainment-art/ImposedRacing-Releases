@@ -271,3 +271,5 @@ jobs:
             source/build/ImposedRacing-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after guarding the optional audio resource lookup.
