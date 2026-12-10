@@ -297,7 +297,12 @@ jobs:
           unzip -t "$APK" | tail -n 1
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
-          grep -q '^package/unique_name="com.imposedentertainment.racing"
+          grep -q '^package/unique_name="com.imposedentertainment.racing"$' export_presets.cfg
+          EXPECTED_VERSION="$(grep '^config/version=' project.godot | cut -d '"' -f2)"
+          EXPECTED_CODE="$(grep '^version/code=' export_presets.cfg | cut -d= -f2)"
+          PRESET_VERSION="$(grep '^version/name=' export_presets.cfg | cut -d '"' -f2)"
+          test -n "$EXPECTED_VERSION" && test -n "$EXPECTED_CODE" && test -n "$PRESET_VERSION"
+          test "$PRESET_VERSION" = "$EXPECTED_VERSION"
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
           APK_CONTENTS="$(unzip -l "$APK")"
