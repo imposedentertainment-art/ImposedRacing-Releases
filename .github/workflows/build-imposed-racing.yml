@@ -8,6 +8,7 @@ name: Build Imposed Racing Android
 # Full visual rebuild: sculpted GT models, textured circuits, full-screen garage and race HUD.
 # Track spline elevation and road mesh alignment verification.
 # Correct typed wheel-node collection after the sculpted vehicle model change.
+# Correct guardrail spline positioning and run full regression/export again.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
