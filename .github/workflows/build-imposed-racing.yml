@@ -112,7 +112,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -130,15 +130,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p build
           godot --version
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit 2>&1 | tee build/editor-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" build/editor-import.log; then
+            echo "::error::Godot editor import reported script or resource errors."
+            exit 1
+          fi
 
       - name: Run headless startup smoke test
         working-directory: source
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --quit-after 8
+          godot --headless --path . --quit-after 8 2>&1 | tee build/startup-smoke-test.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" build/startup-smoke-test.log; then
+            echo "::error::Godot startup reported script or runtime errors."
+            exit 1
+          fi
 
       - name: Export Android debug APK
         working-directory: source
@@ -158,7 +167,7 @@ jobs:
         with:
           name: imposed-racing-build-diagnostics
           path: |
-            source/build/android-export.log
+            source/build/*.log
             source/.godot/
           if-no-files-found: ignore
           retention-days: 7
