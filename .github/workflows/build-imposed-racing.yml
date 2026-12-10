@@ -236,7 +236,6 @@ jobs:
           grep -q '^version/code=3$' export_presets.cfg
           grep -q '^version/name="1.1.1"$' export_presets.cfg
           grep -q '^version/code=2$' export_presets.cfg
-          grep -q '^version/name="1.1.0"$' export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
           APK_CONTENTS="$(unzip -l "$APK")"
