@@ -40,7 +40,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: imposed-racing-android-audio3-no-external-audio
+  group: imposed-racing-android-clean-engine-no-external-audio
   cancel-in-progress: true
 
 jobs:
@@ -84,7 +84,7 @@ jobs:
           test -s source/export_presets.cfg
 
       - name: Download CC0 petrol-engine RPM loop pack
-        timeout-minutes: 2
+        timeout-minutes: 3
         shell: bash
         run: |
           set -euo pipefail
@@ -100,7 +100,7 @@ jobs:
           )
           for name in "${!EXPECTED[@]}"; do
             target="source/assets/audio/engine/$name"
-            curl --fail --silent --show-error --location --retry 2 --connect-timeout 8 --max-time 25 "$BASE/$name" -o "$target"
+            curl --fail --silent --show-error --location --retry 1 --connect-timeout 8 --max-time 20 "$BASE/$name" -o "$target"
             test -s "$target"
             actual="$(git hash-object "$target")"
             if [[ "$actual" != "${EXPECTED[$name]}" ]]; then
@@ -298,9 +298,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild after guarding the optional audio resource lookup.
-
-# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
  export_presets.cfg
           grep -q '^version/name="1.2.1"$' export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
@@ -340,9 +337,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild after guarding the optional audio resource lookup.
-
-# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
  export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
@@ -381,9 +375,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild after guarding the optional audio resource lookup.
-
-# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
  export_presets.cfg
           grep -q '^version/name="1.2.1"$' export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
@@ -423,6 +414,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild after guarding the optional audio resource lookup.
-
-# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
