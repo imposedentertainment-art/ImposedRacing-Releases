@@ -40,7 +40,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: imposed-racing-android-no-external-audio
+  group: imposed-racing-android-audio2-no-external-audio
   cancel-in-progress: true
 
 jobs:
@@ -84,12 +84,13 @@ jobs:
           test -s source/export_presets.cfg
 
       - name: Fetch CC0 sports-car engine sample
+        timeout-minutes: 1
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p source/assets/audio
           SAMPLE_URL="https://sfxmint.com/dl/mechanical-engine-92.mp3"
-          if curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 90 "$SAMPLE_URL" -o source/assets/audio/petrol_engine_loop.mp3; then
+          if curl --fail --silent --show-error --location --connect-timeout 8 --max-time 30 "$SAMPLE_URL" -o source/assets/audio/petrol_engine_loop.mp3; then
             test "$(stat -c%s source/assets/audio/petrol_engine_loop.mp3)" -gt 50000
             file source/assets/audio/petrol_engine_loop.mp3
             echo "CC0 sports-car engine sample included in the APK."
