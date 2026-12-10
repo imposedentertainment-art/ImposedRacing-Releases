@@ -4,7 +4,7 @@ name: Build Imposed Racing Android
 # This repository receives build artifacts and diagnostics, never game source.
 # Updating this workflow triggers a fresh validation/export run.
 # Godot parser validation is intentionally fatal: APK export must never run with broken scripts.
-# Batch audit: Android texture compression, save validation, input arbitration, tyre grip, and track geometry.
+# Batch audit: Android texture compression, save validation, input arbitration, tyre grip, track geometry, and clean audio shutdown.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
