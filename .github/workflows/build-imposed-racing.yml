@@ -167,7 +167,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --verbose --path . --quit-after 8 2>&1 | tee build/startup-smoke-test.log
+          godot --headless --verbose --path . --script res://tests/startup_smoke.gd 2>&1 | tee build/startup-smoke-test.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:|WARNING: ObjectDB instances leaked at exit" build/startup-smoke-test.log; then
             echo "::error::Godot startup reported script or runtime errors."
             exit 1
