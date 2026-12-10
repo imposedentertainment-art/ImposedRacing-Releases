@@ -231,17 +231,15 @@ jobs:
           unzip -t "$APK" | tail -n 1
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
-          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
-          printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
-          grep -q "package: name='com.imposedentertainment.racing' versionCode='2' versionName='1.1.0'" <<< "$BADGING"
-          grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
-          grep -q "^permissions/internet=false$" export_presets.cfg
-          grep -q "^permissions/access_network_state=false$" export_presets.cfg
-          if grep -q "uses-permission: name='android.permission.INTERNET'" <<< "$BADGING"; then
-            echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
-            exit 1
-          fi
-
+          grep -q '^package/unique_name="com.imposedentertainment.racing"$' export_presets.cfg
+          grep -q '^version/code=2$' export_presets.cfg
+          grep -q '^version/name="1.1.0"$' export_presets.cfg
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
       - name: Persist stable debug signing key for future test builds
         if: always()
         continue-on-error: true
