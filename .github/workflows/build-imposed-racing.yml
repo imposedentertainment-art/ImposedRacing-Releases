@@ -13,6 +13,7 @@ name: Build Imposed Racing Android
 # Fix static typing in the new Catmull-Rom circuit spline.
 # Validate tyre-force budget changes alongside the new vehicle and circuit assets.
 # Version 1.1.0: full-screen pause/results and revised vehicle handling.
+# Verify the Vulkan-based Mobile renderer and MSAA project configuration.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
