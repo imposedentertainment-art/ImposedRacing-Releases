@@ -40,7 +40,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: imposed-racing-android-audio2-no-external-audio
+  group: imposed-racing-android-audio3-no-external-audio
   cancel-in-progress: true
 
 jobs:
@@ -83,21 +83,32 @@ jobs:
           test -s source/project.godot
           test -s source/export_presets.cfg
 
-      - name: Fetch CC0 sports-car engine sample
-        timeout-minutes: 1
+      - name: Download CC0 petrol-engine RPM loop pack
+        timeout-minutes: 2
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p source/assets/audio
-          SAMPLE_URL="https://sfxmint.com/dl/mechanical-engine-92.mp3"
-          if curl --fail --silent --show-error --location --connect-timeout 8 --max-time 30 "$SAMPLE_URL" -o source/assets/audio/petrol_engine_loop.mp3; then
-            test "$(stat -c%s source/assets/audio/petrol_engine_loop.mp3)" -gt 50000
-            file source/assets/audio/petrol_engine_loop.mp3
-            echo "CC0 sports-car engine sample included in the APK."
-          else
-            rm -f source/assets/audio/petrol_engine_loop.mp3
-            echo "::warning::CC0 sample host unavailable; retaining the offline synthesized fallback."
-          fi
+          mkdir -p source/assets/audio/engine
+          BASE="https://raw.githubusercontent.com/yashimosh/border-run/38d6afa442a06bbd414f21ac05c0f1b4d08bd705/public/sfx/engine"
+          declare -A EXPECTED=(
+            [loop_0.wav]=9bee83cd655dfe70536776e108b9cd1ce27d2662
+            [loop_1_0.wav]=b90bc103f57ce7613d475df31af1fa26b7bfc196
+            [loop_2_0.wav]=e2e7dfade416013d4010c8a4f9c5d49f6a60ee52
+            [loop_3_0.wav]=48345e4b0e579aa097be65cc45f324137e5ebb41
+            [loop_4_0.wav]=fa9909ff69107b549145ef8d983839579fe9bd4e
+            [loop_5_0.wav]=60d961be63cf7b203e01b781cd29b24cbbedb81c
+          )
+          for name in "${!EXPECTED[@]}"; do
+            target="source/assets/audio/engine/$name"
+            curl --fail --silent --show-error --location --retry 2 --connect-timeout 8 --max-time 25 "$BASE/$name" -o "$target"
+            test -s "$target"
+            actual="$(git hash-object "$target")"
+            if [[ "$actual" != "${EXPECTED[$name]}" ]]; then
+              echo "::error::Engine audio checksum mismatch for $name"
+              exit 1
+            fi
+          done
+          echo "Verified all six CC0 petrol-engine RPM loops from OpenGameArt."
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -248,7 +259,132 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
           grep -q '^package/unique_name="com.imposedentertainment.racing"$' export_presets.cfg
-          grep -q '^version/code=5$' export_presets.cfg
+          grep -q '^version/code=6
+          grep -q '^version/name="1.2.2"
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Rebuild after guarding the optional audio resource lookup.
+
+# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
+ export_presets.cfg
+          grep -q '^version/name="1.2.1"$' export_presets.cfg
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Rebuild after guarding the optional audio resource lookup.
+
+# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
+ export_presets.cfg
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Rebuild after guarding the optional audio resource lookup.
+
+# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
+ export_presets.cfg
           grep -q '^version/name="1.2.1"$' export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
