@@ -203,6 +203,28 @@ jobs:
           sha256sum build/ImposedRacing-debug.apk | tee build/ImposedRacing-debug.apk.sha256
           ls -lh build/ImposedRacing-debug.apk build/ImposedRacing-debug.apk.sha256
 
+      - name: Verify APK signature, alignment and Android manifest
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="build/ImposedRacing-debug.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          sha256sum -c build/ImposedRacing-debug.apk.sha256
+          unzip -t "$APK" | tail -n 1
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
+          printf '%s\\n' "$BADGING" | tee -a build/apk-verification.log
+          grep -q "package: name='com.imposedentertainment.racing' versionCode='1' versionName='1.0.0'" <<< "$BADGING"
+          grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
+          PERMISSIONS="$("$BUILD_TOOLS/aapt" dump permissions "$APK")"
+          printf '%s\\n' "$PERMISSIONS" | tee -a build/apk-verification.log
+          if grep -q "android.permission.INTERNET" <<< "$PERMISSIONS"; then
+            echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
+            exit 1
+          fi
+
       - name: Persist stable debug signing key for future test builds
         if: always()
         continue-on-error: true
