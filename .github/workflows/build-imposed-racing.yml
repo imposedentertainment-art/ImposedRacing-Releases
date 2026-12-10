@@ -16,6 +16,7 @@ name: Build Imposed Racing Android
 # Verify the Vulkan-based Mobile renderer and MSAA project configuration.
 # Validate batched circuit mesh generation and lower mobile draw-call count.
 # Final 1.1.0 visual pass: distinct car silhouettes, batched road meshes, and corrected UI line breaks.
+# Use apkanalyzer for manifest permissions; aapt dump permissions rejects Android's boolean uses-feature attributes.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
@@ -231,9 +232,11 @@ jobs:
           printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
           grep -q "package: name='com.imposedentertainment.racing' versionCode='2' versionName='1.1.0'" <<< "$BADGING"
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
-          PERMISSIONS="$("$BUILD_TOOLS/aapt" dump permissions "$APK")"
-          printf '%s\n' "$PERMISSIONS" | tee -a build/apk-verification.log
-          if grep -q "android.permission.INTERNET" <<< "$PERMISSIONS"; then
+          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test -x "$APK_ANALYZER"
+          MANIFEST="$("$APK_ANALYZER" manifest print "$APK")"
+          printf '%s\n' "$MANIFEST" | tee -a build/apk-verification.log
+          if grep -q "android.permission.INTERNET" <<< "$MANIFEST"; then
             echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
             exit 1
           fi
