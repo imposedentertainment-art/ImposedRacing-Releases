@@ -273,3 +273,5 @@ jobs:
           retention-days: 14
 
 # Rebuild after guarding the optional audio resource lookup.
+
+# Re-run after awaiting cleanup of temporary touch-control regression test nodes.
