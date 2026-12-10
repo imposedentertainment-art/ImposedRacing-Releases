@@ -344,31 +344,31 @@ jobs:
           TAG="v$VERSION"
           ASSET="ImposedRacing-$VERSION.apk"
           cp build/ImposedRacing-debug.apk "$RUNNER_TEMP/$ASSET"
-          printf '%s  %s\\n' "$APK_SHA256" "$ASSET" > "$RUNNER_TEMP/$ASSET.sha256"
+          printf '%s  %s\n' "$APK_SHA256" "$ASSET" > "$RUNNER_TEMP/$ASSET.sha256"
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           RELEASE_NOTES="Android test release for Imposed Racing $VERSION. Debug-signed build for device testing; not a production-signed release. Includes petrol-engine audio assets and Android touch-control updates."
-          gh release create "$TAG" "$RUNNER_TEMP/$ASSET" "$RUNNER_TEMP/$ASSET.sha256" \\
+          gh release create "$TAG" "$RUNNER_TEMP/$ASSET" "$RUNNER_TEMP/$ASSET.sha256" \
             --repo "$GITHUB_REPOSITORY" --title "Imposed Racing $VERSION" --notes "$RELEASE_NOTES"
           curl --fail --silent --show-error --location --retry 3 "$DOWNLOAD_URL" -o "$RUNNER_TEMP/verified-$ASSET"
           REMOTE_SHA="$(sha256sum "$RUNNER_TEMP/verified-$ASSET" | awk '{print $1}')"
           [[ "$REMOTE_SHA" == "$APK_SHA256" ]] || { echo "::error::Published Racing APK checksum mismatch."; exit 1; }
-          jq -n --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \\
-            --arg packageName "com.imposedentertainment.racing" --arg downloadUrl "$DOWNLOAD_URL" \\
-            --arg sha256 "$APK_SHA256" --arg certificateSha256 "$CERTIFICATE_SHA256" \\
-            --arg developer "Imposed Entertainment" --arg architecture "arm64-v8a" \\
-            --arg releaseChannel "test" --arg releaseNotes "$RELEASE_NOTES" \\
-            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \\
-            '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,developer:$developer,architecture:$architecture,releaseChannel:$releaseChannel,releaseNotes:$releaseNotes,publishedAt:$publishedAt}' \\
+          jq -n --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \
+            --arg packageName "com.imposedentertainment.racing" --arg downloadUrl "$DOWNLOAD_URL" \
+            --arg sha256 "$APK_SHA256" --arg certificateSha256 "$CERTIFICATE_SHA256" \
+            --arg developer "Imposed Entertainment" --arg architecture "arm64-v8a" \
+            --arg releaseChannel "test" --arg releaseNotes "$RELEASE_NOTES" \
+            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,developer:$developer,architecture:$architecture,releaseChannel:$releaseChannel,releaseNotes:$releaseNotes,publishedAt:$publishedAt}' \
             > "$RUNNER_TEMP/latest.json"
           MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json" --jq '.sha' 2>/dev/null || true)"
           MANIFEST_CONTENT="$(base64 -w 0 "$RUNNER_TEMP/latest.json")"
           if [[ -n "$MANIFEST_SHA" ]]; then
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \\
-              -f message="Publish Imposed Racing $VERSION catalogue manifest" \\
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
+              -f message="Publish Imposed Racing $VERSION catalogue manifest" \
               -f content="$MANIFEST_CONTENT" -f sha="$MANIFEST_SHA" -f branch="main" >/dev/null
           else
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \\
-              -f message="Publish Imposed Racing $VERSION catalogue manifest" \\
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
+              -f message="Publish Imposed Racing $VERSION catalogue manifest" \
               -f content="$MANIFEST_CONTENT" -f branch="main" >/dev/null
           fi
           echo "Published Imposed Racing $VERSION; verified SHA-256 $APK_SHA256."
