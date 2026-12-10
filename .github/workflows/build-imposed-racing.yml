@@ -233,7 +233,49 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
           grep -q '^package/unique_name="com.imposedentertainment.racing"$' export_presets.cfg
-          grep -q '^version/code=3$' export_presets.cfg
+          grep -q '^version/code=4
+          grep -q '^version/name="1.2.0"
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
+
+# Re-run after isolating the multitouch regression test from the live game scene.
+ export_presets.cfg
           grep -q '^version/name="1.1.1"$' export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
@@ -275,3 +317,88 @@ jobs:
 # Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
 
 # Re-run after isolating the multitouch regression test from the live game scene.
+ export_presets.cfg
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
+
+# Re-run after isolating the multitouch regression test from the live game scene.
+ export_presets.cfg
+          grep -q '^version/name="1.1.1"$' export_presets.cfg
+          grep -q '^permissions/internet=false$' export_presets.cfg
+          grep -q '^permissions/access_network_state=false$' export_presets.cfg
+          APK_CONTENTS="$(unzip -l "$APK")"
+          printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
+          grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
+          grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+      - name: Persist stable debug signing key for future test builds
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-debug-keystore
+          path: ${{ runner.temp }}/imposed-racing-debug.keystore
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-build-diagnostics
+          path: |
+            source/build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installable debug APK and SHA-256 checksum
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imposed-racing-v1-debug-apk
+          path: |
+            source/build/ImposedRacing-debug.apk
+            source/build/ImposedRacing-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+# Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
+
+# Re-run after isolating the multitouch regression test from the live game scene.
+
+# Fix package assertions for the 1.2.0 versionCode/versionName bump.
