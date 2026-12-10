@@ -83,24 +83,6 @@ jobs:
           test -s source/project.godot
           test -s source/export_presets.cfg
 
-      - name: Download CC0 petrol-engine sound sample
-        working-directory: source
-        timeout-minutes: 2
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p assets/audio
-          if ! curl --fail --silent --show-error --location --connect-timeout 10 --max-time 45 --retry 1 https://sfxmint.com/dl/mechanical-engine-91.mp3 -o assets/audio/petrol_engine_loop.mp3; then
-            echo '::warning::CC0 engine sample host did not respond; retaining the RPM-linked combustion synthesizer fallback.'
-            rm -f assets/audio/petrol_engine_loop.mp3
-            exit 0
-          fi
-          if [[ ! -s assets/audio/petrol_engine_loop.mp3 ]] || [[ "$(stat -c%s assets/audio/petrol_engine_loop.mp3)" -le 100000 ]]; then
-            echo '::warning::CC0 engine sample download was incomplete; retaining the RPM-linked combustion synthesizer fallback.'
-            rm -f assets/audio/petrol_engine_loop.mp3
-          fi
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
