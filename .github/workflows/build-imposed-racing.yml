@@ -234,7 +234,9 @@ jobs:
           printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
           grep -q "package: name='com.imposedentertainment.racing' versionCode='2' versionName='1.1.0'" <<< "$BADGING"
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
-          grep -q '^permissions/internet=false
+          grep -q "^permissions/internet=false$" export_presets.cfg
+          grep -q "^permissions/access_network_state=false$" export_presets.cfg
+          if grep -q "uses-permission: name='android.permission.INTERNET'" <<< "$BADGING"; then
             echo "::error::Offline-first APK unexpectedly requests INTERNET permission."
             exit 1
           fi
