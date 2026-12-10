@@ -91,9 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets/audio
-          if ! curl --fail --silent --show-error --location --connect-timeout 10 --max-time 45 --retry 1 \\
-            https://sfxmint.com/dl/mechanical-engine-91.mp3 \\
-            -o assets/audio/petrol_engine_loop.mp3; then
+          if ! curl --fail --silent --show-error --location --connect-timeout 10 --max-time 45 --retry 1 https://sfxmint.com/dl/mechanical-engine-91.mp3 -o assets/audio/petrol_engine_loop.mp3; then
             echo '::warning::CC0 engine sample host did not respond; retaining the RPM-linked combustion synthesizer fallback.'
             rm -f assets/audio/petrol_engine_loop.mp3
             exit 0
