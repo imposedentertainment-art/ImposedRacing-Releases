@@ -21,6 +21,7 @@ name: Build Imposed Racing Android
 # Assert Apex, Tempest and Solstice generate separate body silhouettes.
 # Check offline permissions using aapt badging and the exact export preset; Android's manifest dumper rejects Godot's boolean uses-feature metadata.
 # Re-run after correcting the racing-line interpolation type.
+# Regression pass: robust Android multi-touch input, firing-order engine synthesis, and ratio-coupled RPM.
 on:
   push:
     branches: [main]
