@@ -15,6 +15,7 @@ name: Build Imposed Racing Android
 # Version 1.1.0: full-screen pause/results and revised vehicle handling.
 # Verify the Vulkan-based Mobile renderer and MSAA project configuration.
 # Validate batched circuit mesh generation and lower mobile draw-call count.
+# Final 1.1.0 visual pass: distinct car silhouettes, batched road meshes, and corrected UI line breaks.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
