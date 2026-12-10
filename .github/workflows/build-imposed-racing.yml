@@ -6,6 +6,7 @@ name: Build Imposed Racing Android
 # Godot parser validation is intentionally fatal: APK export must never run with broken scripts.
 # Batch audit: Android texture compression, save validation, input arbitration, tyre grip, track geometry, clean audio shutdown, and test-resource exclusion.
 # Full visual rebuild: sculpted GT models, textured circuits, full-screen garage and race HUD.
+# Track spline elevation and road mesh alignment verification.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
