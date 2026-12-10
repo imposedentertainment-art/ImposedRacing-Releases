@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null
+          # setup-android already accepts SDK licences; do not pipe yes into sdkmanager (SIGPIPE under pipefail).
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
           test -x "$ANDROID_HOME/platform-tools/adb"
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
