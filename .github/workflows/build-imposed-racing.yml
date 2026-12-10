@@ -24,7 +24,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: imposed-racing-android-${{ github.run_id }}
+  group: imposed-racing-android
   cancel-in-progress: false
 
 jobs:
