@@ -40,7 +40,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: imposed-racing-android-audio-121
+  group: imposed-racing-android-no-external-audio
   cancel-in-progress: true
 
 jobs:
