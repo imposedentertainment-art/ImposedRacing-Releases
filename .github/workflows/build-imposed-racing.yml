@@ -10,6 +10,7 @@ name: Build Imposed Racing Android
 # Correct typed wheel-node collection after the sculpted vehicle model change.
 # Correct guardrail spline positioning and run full regression/export again.
 # Add explicit assertions for generated body mesh, wheel assemblies and distinct circuit layouts.
+# Fix static typing in the new Catmull-Rom circuit spline.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
