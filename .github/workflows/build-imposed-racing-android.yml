@@ -36,7 +36,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -266,6 +266,7 @@ jobs:
           ls -lh build/ImposedRacing-debug.apk build/ImposedRacing-debug.apk.sha256
 
       - name: Verify APK signature, alignment and Android manifest
+        id: verify
         working-directory: source
         shell: bash
         run: |
@@ -277,14 +278,26 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
           grep -q '^package/unique_name="com.imposedentertainment.racing"$' export_presets.cfg
-          grep -q 'version/code=6' export_presets.cfg
-          grep -q 'version/name="1.2.2"' export_presets.cfg
+          VERSION_CODE="$(sed -n 's/^version\/code=\([0-9][0-9]*\)$/\1/p' export_presets.cfg)"
+          VERSION_NAME="$(sed -n 's/^version\/name="\([^"]*\)"$/\1/p' export_presets.cfg)"
+          test -n "$VERSION_CODE" && test "$VERSION_CODE" -gt 0
+          test -n "$VERSION_NAME"
+          grep -q "^version/code=$VERSION_CODE$" export_presets.cfg
+          grep -q "^version/name=\"$VERSION_NAME\"$" export_presets.cfg
           grep -q '^permissions/internet=false$' export_presets.cfg
           grep -q '^permissions/access_network_state=false$' export_presets.cfg
           APK_CONTENTS="$(unzip -l "$APK")"
           printf '%s\n' "$APK_CONTENTS" | tee -a build/apk-verification.log
           grep -q "lib/arm64-v8a/libgodot_android.so" <<< "$APK_CONTENTS"
           grep -q "lib/arm64-v8a/libc++_shared.so" <<< "$APK_CONTENTS"
+          CERT_INFO="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
+          CERT_SHA256="$(printf '%s\n' "$CERT_INFO" | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+          test -n "$CERT_SHA256"
+          APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
+          echo "certificate_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - name: Persist stable debug signing key for future test builds
         if: always()
         continue-on-error: true
@@ -315,4 +328,49 @@ jobs:
             source/build/ImposedRacing-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish Imposed Racing release and Store catalogue manifest
+        if: success()
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.verify.outputs.version_name }}
+          VERSION_CODE: ${{ steps.verify.outputs.version_code }}
+          APK_SHA256: ${{ steps.verify.outputs.apk_sha256 }}
+          CERTIFICATE_SHA256: ${{ steps.verify.outputs.certificate_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          ASSET="ImposedRacing-$VERSION.apk"
+          cp build/ImposedRacing-debug.apk "$RUNNER_TEMP/$ASSET"
+          printf '%s  %s\\n' "$APK_SHA256" "$ASSET" > "$RUNNER_TEMP/$ASSET.sha256"
+          DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
+          RELEASE_NOTES="Android test release for Imposed Racing $VERSION. Debug-signed build for device testing; not a production-signed release. Includes petrol-engine audio assets and Android touch-control updates."
+          gh release create "$TAG" "$RUNNER_TEMP/$ASSET" "$RUNNER_TEMP/$ASSET.sha256" \\
+            --repo "$GITHUB_REPOSITORY" --title "Imposed Racing $VERSION" --notes "$RELEASE_NOTES"
+          curl --fail --silent --show-error --location --retry 3 "$DOWNLOAD_URL" -o "$RUNNER_TEMP/verified-$ASSET"
+          REMOTE_SHA="$(sha256sum "$RUNNER_TEMP/verified-$ASSET" | awk '{print $1}')"
+          [[ "$REMOTE_SHA" == "$APK_SHA256" ]] || { echo "::error::Published Racing APK checksum mismatch."; exit 1; }
+          jq -n --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \\
+            --arg packageName "com.imposedentertainment.racing" --arg downloadUrl "$DOWNLOAD_URL" \\
+            --arg sha256 "$APK_SHA256" --arg certificateSha256 "$CERTIFICATE_SHA256" \\
+            --arg developer "Imposed Entertainment" --arg architecture "arm64-v8a" \\
+            --arg releaseChannel "test" --arg releaseNotes "$RELEASE_NOTES" \\
+            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \\
+            '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,developer:$developer,architecture:$architecture,releaseChannel:$releaseChannel,releaseNotes:$releaseNotes,publishedAt:$publishedAt}' \\
+            > "$RUNNER_TEMP/latest.json"
+          MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json" --jq '.sha' 2>/dev/null || true)"
+          MANIFEST_CONTENT="$(base64 -w 0 "$RUNNER_TEMP/latest.json")"
+          if [[ -n "$MANIFEST_SHA" ]]; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \\
+              -f message="Publish Imposed Racing $VERSION catalogue manifest" \\
+              -f content="$MANIFEST_CONTENT" -f sha="$MANIFEST_SHA" -f branch="main" >/dev/null
+          else
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \\
+              -f message="Publish Imposed Racing $VERSION catalogue manifest" \\
+              -f content="$MANIFEST_CONTENT" -f branch="main" >/dev/null
+          fi
+          echo "Published Imposed Racing $VERSION; verified SHA-256 $APK_SHA256."
+
 
