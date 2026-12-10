@@ -215,8 +215,10 @@ jobs:
           mkdir -p build
           godot --version
           godot --headless --editor --path . --quit 2>&1 | tee build/editor-import.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" build/editor-import.log; then
-            echo "::error::Godot editor import reported script or resource errors."
+          # Godot 4.4.1 emits this known dummy-renderer preview error for imported GLTF scenes.
+          # It occurs while generating an editor thumbnail; the imported scene is still saved.
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" build/editor-import.log | grep -v 'ERROR: Parameter "t" is null'; then
+            echo "::error::Godot editor import reported a script or resource error."
             exit 1
           fi
 
