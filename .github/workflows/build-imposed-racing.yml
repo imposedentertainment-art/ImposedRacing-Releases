@@ -152,6 +152,17 @@ jobs:
             exit 1
           fi
 
+      - name: Run gameplay logic regression checks
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tests/logic_smoke.gd 2>&1 | tee build/gameplay-logic-tests.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" build/gameplay-logic-tests.log; then
+            echo "::error::Gameplay logic regression checks failed."
+            exit 1
+          fi
+
       - name: Export Android debug APK
         working-directory: source
         shell: bash
