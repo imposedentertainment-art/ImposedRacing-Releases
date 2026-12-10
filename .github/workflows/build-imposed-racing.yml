@@ -12,6 +12,7 @@ name: Build Imposed Racing Android
 # Add explicit assertions for generated body mesh, wheel assemblies and distinct circuit layouts.
 # Fix static typing in the new Catmull-Rom circuit spline.
 # Validate tyre-force budget changes alongside the new vehicle and circuit assets.
+# Version 1.1.0: full-screen pause/results and revised vehicle handling.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
@@ -225,7 +226,7 @@ jobs:
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | tee -a build/apk-verification.log
-          grep -q "package: name='com.imposedentertainment.racing' versionCode='1' versionName='1.0.0'" <<< "$BADGING"
+          grep -q "package: name='com.imposedentertainment.racing' versionCode='2' versionName='1.1.0'" <<< "$BADGING"
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
           PERMISSIONS="$("$BUILD_TOOLS/aapt" dump permissions "$APK")"
           printf '%s\n' "$PERMISSIONS" | tee -a build/apk-verification.log
