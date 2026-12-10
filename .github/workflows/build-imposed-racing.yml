@@ -2,6 +2,7 @@ name: Build Imposed Racing Android
 
 # The game source stays private. It is downloaded only onto an ephemeral runner.
 # This repository receives build artifacts and diagnostics, never game source.
+# Updating this workflow triggers a fresh validation/export run.
 on:
   push:
     branches: [main]
