@@ -3,6 +3,7 @@ name: Build Imposed Racing Android
 # The game source stays private. It is downloaded only onto an ephemeral runner.
 # This repository receives build artifacts and diagnostics, never game source.
 # Updating this workflow triggers a fresh validation/export run.
+# Godot parser validation is intentionally fatal: APK export must never run with broken scripts.
 on:
   push:
     branches: [main]
