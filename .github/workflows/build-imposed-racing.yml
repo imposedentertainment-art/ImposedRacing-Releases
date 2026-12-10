@@ -1,4 +1,5 @@
 name: Build Imposed Racing Android
+# Final pass: offline permission validation uses the aapt badging output.
 
 # The game source stays private. It is downloaded only onto an ephemeral runner.
 # This repository receives build artifacts and diagnostics, never game source.
