@@ -83,6 +83,20 @@ jobs:
           test -s source/project.godot
           test -s source/export_presets.cfg
 
+      - name: Fetch CC0 sports-car engine sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source/assets/audio
+          SAMPLE_URL="https://sfxmint.com/dl/mechanical-engine-92.mp3"
+          if curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 90 "$SAMPLE_URL" -o source/assets/audio/petrol_engine_loop.mp3; then
+            test "$(stat -c%s source/assets/audio/petrol_engine_loop.mp3)" -gt 50000
+            file source/assets/audio/petrol_engine_loop.mp3
+            echo "CC0 sports-car engine sample included in the APK."
+          else
+            rm -f source/assets/audio/petrol_engine_loop.mp3
+            echo "::warning::CC0 sample host unavailable; retaining the offline synthesized fallback."
+          fi
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
