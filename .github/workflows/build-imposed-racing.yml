@@ -17,6 +17,7 @@ name: Build Imposed Racing Android
 # Validate batched circuit mesh generation and lower mobile draw-call count.
 # Final 1.1.0 visual pass: distinct car silhouettes, batched road meshes, and corrected UI line breaks.
 # Use apkanalyzer for manifest permissions; aapt dump permissions rejects Android's boolean uses-feature attributes.
+# Assert Apex, Tempest and Solstice generate separate body silhouettes.
 # Re-run after correcting the racing-line interpolation type.
 on:
   push:
