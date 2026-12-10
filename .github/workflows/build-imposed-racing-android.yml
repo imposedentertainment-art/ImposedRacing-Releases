@@ -374,3 +374,5 @@ jobs:
           echo "Published Imposed Racing $VERSION; verified SHA-256 $APK_SHA256."
 
 
+
+# Regression: imported GT paint follows the selected car profile.
