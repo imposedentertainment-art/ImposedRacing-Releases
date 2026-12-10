@@ -154,9 +154,20 @@ jobs:
       - name: Export Android debug APK
         working-directory: source
         shell: bash
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/source/../.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           set -euo pipefail
           mkdir -p build
+          test -s "$HOME/.android/debug.keystore"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          grep -q 'textures/vram_compression/import_etc2_astc=true' project.godot
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           godot --headless --verbose --path . --export-debug "Android" build/ImposedRacing-debug.apk 2>&1 | tee build/android-export.log
           test -s build/ImposedRacing-debug.apk
           file build/ImposedRacing-debug.apk
