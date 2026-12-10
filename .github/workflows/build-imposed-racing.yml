@@ -271,3 +271,5 @@ jobs:
             source/build/ImposedRacing-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+# Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
