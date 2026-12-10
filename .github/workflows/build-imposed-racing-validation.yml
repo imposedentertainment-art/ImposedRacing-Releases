@@ -336,9 +336,9 @@ jobs:
           retention-days: 14
 
  export_presets.cfg
-          EXPECTED_VERSION="$(sed -n 's/^config/version="\([^"]*\)"/\1/p' project.godot)"
-          EXPECTED_CODE="$(sed -n 's/^version/code=//p' export_presets.cfg)"
-          PRESET_VERSION="$(sed -n 's/^version/name="\([^"]*\)"/\1/p' export_presets.cfg)"
+          EXPECTED_VERSION="$(grep '^config/version=' project.godot | cut -d '"' -f2)"
+          EXPECTED_CODE="$(grep '^version/code=' export_presets.cfg | cut -d= -f2)"
+          PRESET_VERSION="$(grep '^version/name=' export_presets.cfg | cut -d '"' -f2)"
           test -n "$EXPECTED_VERSION" && test -n "$EXPECTED_CODE" && test -n "$PRESET_VERSION"
           test "$PRESET_VERSION" = "$EXPECTED_VERSION"
           grep -q '^permissions/internet=false$' export_presets.cfg
