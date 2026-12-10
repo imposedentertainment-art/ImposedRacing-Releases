@@ -273,3 +273,5 @@ jobs:
           retention-days: 14
 
 # Release validation: Android multi-pointer controls, scaled-canvas hit tests, combustion audio and 1.2.0 export.
+
+# Re-run after isolating the multitouch regression test from the live game scene.
