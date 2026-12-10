@@ -1,5 +1,6 @@
 name: Build Imposed Racing Android
 # Revalidate latest vehicle axle rotation, touch pedal arbitration and expanded circuit facilities.
+# Retest direct facility counts, imported wheel axle alignment and live brake pedal routing.
 # Final pass: offline permission validation uses the aapt badging output.
 # Regression gate: correct wheel rolling direction and require meaningful service-brake deceleration.
 
