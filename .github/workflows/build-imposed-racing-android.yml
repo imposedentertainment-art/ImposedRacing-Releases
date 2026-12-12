@@ -330,7 +330,7 @@ jobs:
           retention-days: 14
 
       - name: Publish Imposed Racing release and Store catalogue manifest
-        if: success()
+        if: false
         working-directory: source
         env:
           GH_TOKEN: ${{ github.token }}
