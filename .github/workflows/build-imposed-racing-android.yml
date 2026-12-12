@@ -154,6 +154,40 @@ jobs:
             fi
             echo "Verified $name ($size bytes)."
           done
+          npm install --prefix "$RUNNER_TEMP/gltf-transform" --no-audit --no-fund \
+            @gltf-transform/core@4.5.1 \
+            @gltf-transform/extensions@4.5.1 \
+            @gltf-transform/functions@4.5.1 \
+            meshoptimizer@0.22.0
+          cat > "$RUNNER_TEMP/decode-assets.mjs" <<'NODE'
+          import { NodeIO } from '@gltf-transform/core';
+          import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+          import { dequantize } from '@gltf-transform/functions';
+          import { MeshoptDecoder } from 'meshoptimizer';
+          await MeshoptDecoder.ready;
+          const io = new NodeIO()
+            .registerExtensions([EXTMeshoptCompression])
+            .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+          for (const input of process.argv.slice(2)) {
+            const document = await io.read(input);
+            await document.transform(dequantize());
+            for (const extension of document.getRoot().listExtensionsUsed()) {
+              if (extension.extensionName === 'EXT_meshopt_compression') extension.dispose();
+            }
+            const output = input + '.godot.glb';
+            await io.write(output, document);
+            const { rename } = await import('node:fs/promises');
+            await rename(output, input);
+            console.log('Decoded meshopt and dequantized for Godot 4.4.1: ' + input);
+          }
+          NODE
+          for asset in assets/models/environment/*.glb; do
+            node "$RUNNER_TEMP/decode-assets.mjs" "$asset"
+            if strings "$asset" | grep -E 'EXT_meshopt_compression|KHR_mesh_quantization'; then
+              echo "::error::Unsupported compressed glTF extension remains in $asset."
+              exit 1
+            fi
+          done
           cat > assets/models/environment/ASSET_LICENSES.md <<'EOF'
           Circuit environment models are from tevy.dev and are dedicated under CC0 1.0.
           Pinned source models:
