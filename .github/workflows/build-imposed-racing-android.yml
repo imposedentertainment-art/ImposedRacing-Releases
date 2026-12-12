@@ -376,4 +376,4 @@ jobs:
 
 
 # Regression: imported GT paint follows the selected car profile.
-# v1.2.4: publish the single verified installable APK and update the Store manifest after validation.
+# World rebuild validation: terrain, vegetation, spectator crowd, wet surface, rain and race countdown regressions.
