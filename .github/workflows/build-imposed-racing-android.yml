@@ -320,6 +320,9 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
+          export/android/release_keystore = "$HOME/.android/debug.keystore"
+          export/android/release_keystore_user = "androiddebugkey"
+          export/android/release_keystore_pass = "android"
           EOF
           test -x "$JAVA_HOME/bin/java"
           test -s "$HOME/.android/debug.keystore"
@@ -361,7 +364,7 @@ jobs:
             exit 1
           fi
 
-      - name: Export Android debug APK
+      - name: Export single signed release APK
         working-directory: source
         shell: bash
         run: |
@@ -376,11 +379,14 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
-          godot --headless --verbose --path . --export-debug "Android" build/ImposedRacing-debug.apk 2>&1 | tee build/android-export.log
-          test -s build/ImposedRacing-debug.apk
-          file build/ImposedRacing-debug.apk
-          sha256sum build/ImposedRacing-debug.apk | tee build/ImposedRacing-debug.apk.sha256
-          ls -lh build/ImposedRacing-debug.apk build/ImposedRacing-debug.apk.sha256
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="android"
+          godot --headless --verbose --path . --export-release "Android" build/ImposedRacing.apk 2>&1 | tee build/android-export.log
+          test -s build/ImposedRacing.apk
+          file build/ImposedRacing.apk
+          sha256sum build/ImposedRacing.apk | tee build/ImposedRacing.apk.sha256
+          ls -lh build/ImposedRacing.apk build/ImposedRacing.apk.sha256
 
       - name: Verify APK signature, alignment and Android manifest
         id: verify
@@ -388,9 +394,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/ImposedRacing-debug.apk"
+          APK="build/ImposedRacing.apk"
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
-          sha256sum -c build/ImposedRacing-debug.apk.sha256
+          sha256sum -c build/ImposedRacing.apk.sha256
           unzip -t "$APK" | tail -n 1
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1 | tee build/apk-verification.log
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK" 2>&1 | tee -a build/apk-verification.log
@@ -415,7 +421,7 @@ jobs:
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
           echo "certificate_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
-      - name: Persist stable debug signing key for future test builds
+      - name: Persist established signing key for future release builds
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -435,14 +441,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload installable debug APK and SHA-256 checksum
+      - name: Upload single release-mode APK and SHA-256 checksum
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: imposed-racing-v1-debug-apk
+          name: imposed-racing-v1.3.0-release-apk
           path: |
-            source/build/ImposedRacing-debug.apk
-            source/build/ImposedRacing-debug.apk.sha256
+            source/build/ImposedRacing.apk
+            source/build/ImposedRacing.apk.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -460,10 +466,10 @@ jobs:
           set -euo pipefail
           TAG="v$VERSION"
           ASSET="ImposedRacing-$VERSION.apk"
-          cp build/ImposedRacing-debug.apk "$RUNNER_TEMP/$ASSET"
+          cp build/ImposedRacing.apk "$RUNNER_TEMP/$ASSET"
           printf '%s  %s\n' "$APK_SHA256" "$ASSET" > "$RUNNER_TEMP/$ASSET.sha256"
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
-          RELEASE_NOTES="Android test release for Imposed Racing $VERSION. Debug-signed build for device testing; not a production-signed release. Includes petrol-engine audio assets and Android touch-control updates."
+          RELEASE_NOTES="Imposed Racing $VERSION. Single release-mode Android APK signed with the established Imposed Racing certificate. Includes redesigned circuits, detailed CC0 environment, pit strategy, weather response and revised race AI."
           gh release create "$TAG" "$RUNNER_TEMP/$ASSET" "$RUNNER_TEMP/$ASSET.sha256" \
             --repo "$GITHUB_REPOSITORY" --title "Imposed Racing $VERSION" --notes "$RELEASE_NOTES"
           curl --fail --silent --show-error --location --retry 3 "$DOWNLOAD_URL" -o "$RUNNER_TEMP/verified-$ASSET"
