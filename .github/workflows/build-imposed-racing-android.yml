@@ -140,6 +140,16 @@ jobs:
             [pit-gantry.glb]="pit-gantry/v1/lod0.glb:150000"
             [catch-fence.glb]="catch-fence/v1/lod0.glb:300000"
             [marshal-post.glb]="marshal-post/v1/lod0.glb:700000"
+            [beech-tree.glb]="european-beech/v1/lod2.glb:300000"
+            [scots-pine.glb]="scots-pine/v1/lod2.glb:200000"
+            [snowy-pine.glb]="snowy-pine/v1/lod2.glb:250000"
+            [mountain-peak.glb]="mountain-peak/v1/lod2.glb:150000"
+            [mountain-ridge.glb]="mountain-ridge/v1/lod2.glb:100000"
+            [saguaro.glb]="saguaro-cactus-giant/v1/lod2.glb:70000"
+            [race-marshal.glb]="race-marshal/v1/lod2.glb:150000"
+            [race-tyre-stack.glb]="race-tyre-stack/v1/lod2.glb:150000"
+            [track-footbridge.glb]="track-footbridge/v1/lod2.glb:150000"
+            [start-gantry.glb]="start-gantry/v1/lod2.glb:90000"
           )
           for name in "${!ASSETS[@]}"; do
             spec="${ASSETS[$name]}"
@@ -220,6 +230,16 @@ jobs:
           - https://tevy.dev/models/pit-gantry/v1/lod0.glb
           - https://tevy.dev/models/catch-fence/v1/lod0.glb
           - https://tevy.dev/models/marshal-post/v1/lod0.glb
+          - https://tevy.dev/models/european-beech/v1/lod2.glb
+          - https://tevy.dev/models/scots-pine/v1/lod2.glb
+          - https://tevy.dev/models/snowy-pine/v1/lod2.glb
+          - https://tevy.dev/models/mountain-peak/v1/lod2.glb
+          - https://tevy.dev/models/mountain-ridge/v1/lod2.glb
+          - https://tevy.dev/models/saguaro-cactus-giant/v1/lod2.glb
+          - https://tevy.dev/models/race-marshal/v1/lod2.glb
+          - https://tevy.dev/models/race-tyre-stack/v1/lod2.glb
+          - https://tevy.dev/models/track-footbridge/v1/lod2.glb
+          - https://tevy.dev/models/start-gantry/v1/lod2.glb
           EOF
 
       - name: Set up Java 17
