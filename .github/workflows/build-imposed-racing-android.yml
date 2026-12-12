@@ -164,9 +164,11 @@ jobs:
             echo "::error::Khronos KTX command line tools were not found."
             exit 1
           fi
+          export PATH="$(dirname "$KTX_BIN"):$PATH"
           echo "$(dirname "$KTX_BIN")" >> "$GITHUB_PATH"
           KTX_LIB_DIRS="$(find "$RUNNER_TEMP/ktx-tools" -type d -name lib | paste -sd:)"
-          echo "LD_LIBRARY_PATH=$KTX_LIB_DIRS:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          export LD_LIBRARY_PATH="$KTX_LIB_DIRS:${LD_LIBRARY_PATH:-}"
+          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
           "$KTX_BIN" --version
           npm install --prefix "$RUNNER_TEMP/gltf-transform" --no-audit --no-fund \
             @gltf-transform/cli@4.5.1 \
