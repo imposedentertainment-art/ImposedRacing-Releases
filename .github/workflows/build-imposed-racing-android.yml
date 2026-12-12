@@ -154,6 +154,20 @@ jobs:
             fi
             echo "Verified $name ($size bytes)."
           done
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2" \
+            -o "$RUNNER_TEMP/ktx-tools.tar.bz2"
+          mkdir -p "$RUNNER_TEMP/ktx-tools"
+          tar -xjf "$RUNNER_TEMP/ktx-tools.tar.bz2" -C "$RUNNER_TEMP/ktx-tools"
+          KTX_BIN="$(find "$RUNNER_TEMP/ktx-tools" -type f -name ktx -perm -u+x | head -n 1)"
+          if [[ -z "$KTX_BIN" ]]; then
+            echo "::error::Khronos KTX command line tools were not found."
+            exit 1
+          fi
+          echo "$(dirname "$KTX_BIN")" >> "$GITHUB_PATH"
+          KTX_LIB_DIRS="$(find "$RUNNER_TEMP/ktx-tools" -type d -name lib | paste -sd:)"
+          echo "LD_LIBRARY_PATH=$KTX_LIB_DIRS:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          "$KTX_BIN" --version
           npm install --prefix "$RUNNER_TEMP/gltf-transform" --no-audit --no-fund \
             @gltf-transform/cli@4.5.1 \
             @gltf-transform/core@4.5.1 \
