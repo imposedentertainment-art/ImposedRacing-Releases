@@ -376,4 +376,4 @@ jobs:
 
 
 # Regression: imported GT paint follows the selected car profile.
-# v1.2.3: correct the CC0 model's +X-forward Y-up transform and test actual acceleration/braking.
+# v1.2.4: publish the single verified installable APK and update the Store manifest after validation.
