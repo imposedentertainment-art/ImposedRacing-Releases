@@ -1,13 +1,13 @@
 {
-  "version": "1.2.3",
-  "versionCode": 7,
+  "version": "1.2.4",
+  "versionCode": 8,
   "packageName": "com.imposedentertainment.racing",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedRacing-Releases/releases/download/v1.2.3/ImposedRacing-1.2.3.apk",
-  "sha256": "fb16a9ff7b3f223415688de8b33dff759ce31713abe494989b4bc4128a9dae79",
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedRacing-Releases/releases/download/v1.2.4/ImposedRacing-1.2.4.apk",
+  "sha256": "0b2de4fbcd745c7438e1f389f62d2d2ad4461fa13f25da823c3e6e2d8f355f2e",
   "certificateSha256": "11DA22642C65F142848A39D27C6FF0FF75B00737913FD406FD1ED8FC1ECF8481",
   "developer": "Imposed Entertainment",
   "architecture": "arm64-v8a",
   "releaseChannel": "test",
-  "releaseNotes": "Android test release for Imposed Racing 1.2.3. Debug-signed build for device testing; not a production-signed release. Includes petrol-engine audio assets and Android touch-control updates.",
-  "publishedAt": "2026-12-10T21:23:33Z"
+  "releaseNotes": "Android test release for Imposed Racing 1.2.4. Debug-signed build for device testing; not a production-signed release. Includes petrol-engine audio assets and Android touch-control updates.",
+  "publishedAt": "2026-12-12T03:55:33Z"
 }
