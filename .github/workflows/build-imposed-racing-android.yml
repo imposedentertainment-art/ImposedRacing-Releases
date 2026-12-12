@@ -499,4 +499,4 @@ jobs:
 
 
 # Regression: imported GT paint follows the selected car profile.
-# Imposed Racing 1.3.0: validate redesigned circuits, world assets, pit strategy, AI, weather and handling.
+# Imposed Racing 1.3.0 release-mode validation: redesigned world, race systems and existing install signature.
