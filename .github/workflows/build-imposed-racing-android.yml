@@ -159,7 +159,7 @@ jobs:
             @gltf-transform/extensions@4.5.1 \
             @gltf-transform/functions@4.5.1 \
             meshoptimizer@0.22.0
-          cat > "$RUNNER_TEMP/decode-assets.mjs" <<'NODE'
+          cat > "$RUNNER_TEMP/gltf-transform/decode-assets.mjs" <<'NODE'
           import { NodeIO } from '@gltf-transform/core';
           import { EXTMeshoptCompression } from '@gltf-transform/extensions';
           import { dequantize } from '@gltf-transform/functions';
@@ -182,7 +182,7 @@ jobs:
           }
           NODE
           for asset in assets/models/environment/*.glb; do
-            node "$RUNNER_TEMP/decode-assets.mjs" "$asset"
+            node "$RUNNER_TEMP/gltf-transform/decode-assets.mjs" "$asset"
             if strings "$asset" | grep -E 'EXT_meshopt_compression|KHR_mesh_quantization'; then
               echo "::error::Unsupported compressed glTF extension remains in $asset."
               exit 1
