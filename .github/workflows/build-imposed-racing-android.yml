@@ -493,4 +493,4 @@ jobs:
 
 
 # Regression: imported GT paint follows the selected car profile.
-# Circuit overhaul validation: imported CC0 world assets, track physics, pit lane, AI, weather and racing flow.
+# Imposed Racing 1.3.0: validate redesigned circuits, world assets, pit strategy, AI, weather and handling.
