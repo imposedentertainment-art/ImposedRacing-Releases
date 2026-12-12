@@ -155,18 +155,19 @@ jobs:
             echo "Verified $name ($size bytes)."
           done
           npm install --prefix "$RUNNER_TEMP/gltf-transform" --no-audit --no-fund \
+            @gltf-transform/cli@4.5.1 \
             @gltf-transform/core@4.5.1 \
             @gltf-transform/extensions@4.5.1 \
             @gltf-transform/functions@4.5.1 \
             meshoptimizer@0.22.0
           cat > "$RUNNER_TEMP/gltf-transform/decode-assets.mjs" <<'NODE'
           import { NodeIO } from '@gltf-transform/core';
-          import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
+          import { EXTMeshoptCompression, KHRONOS_EXTENSIONS } from '@gltf-transform/extensions';
           import { dequantize } from '@gltf-transform/functions';
           import { MeshoptDecoder } from 'meshoptimizer';
           await MeshoptDecoder.ready;
           const io = new NodeIO()
-            .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
+            .registerExtensions([...KHRONOS_EXTENSIONS, EXTMeshoptCompression])
             .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
           for (const input of process.argv.slice(2)) {
             const document = await io.read(input);
@@ -174,16 +175,22 @@ jobs:
             for (const extension of document.getRoot().listExtensionsUsed()) {
               if (extension.extensionName === 'EXT_meshopt_compression' || extension.extensionName === 'KHR_mesh_quantization') extension.dispose();
             }
-            const output = input + '.godot.glb';
-            await io.write(output, document);
+            const geometryOutput = input + '.geometry.glb';
+            await io.write(geometryOutput, document);
+            console.log('Decoded meshopt and dequantized geometry: ' + input);
             const { rename } = await import('node:fs/promises');
-            await rename(output, input);
-            console.log('Decoded meshopt and dequantized for Godot 4.4.1: ' + input);
+            const cli = process.env.RUNNER_TEMP + '/gltf-transform/node_modules/.bin/gltf-transform';
+            const { spawnSync } = await import('node:child_process');
+            const textureResult = spawnSync(cli, ['ktxdecompress', geometryOutput, input + '.godot.glb'], { stdio: 'inherit' });
+            if (textureResult.status !== 0) throw new Error('KTX2 texture decompression failed for ' + input);
+            await rename(input + '.godot.glb', input);
+            await (await import('node:fs/promises')).rm(geometryOutput);
+            console.log('Converted KTX2 textures for Godot 4.4.1: ' + input);
           }
           NODE
           for asset in assets/models/environment/*.glb; do
             node "$RUNNER_TEMP/gltf-transform/decode-assets.mjs" "$asset"
-            if strings "$asset" | grep -E 'EXT_meshopt_compression|KHR_mesh_quantization'; then
+            if strings "$asset" | grep -E 'EXT_meshopt_compression|KHR_mesh_quantization|KHR_texture_basisu'; then
               echo "::error::Unsupported compressed glTF extension remains in $asset."
               exit 1
             fi
