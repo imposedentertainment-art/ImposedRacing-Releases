@@ -161,18 +161,18 @@ jobs:
             meshoptimizer@0.22.0
           cat > "$RUNNER_TEMP/gltf-transform/decode-assets.mjs" <<'NODE'
           import { NodeIO } from '@gltf-transform/core';
-          import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+          import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
           import { dequantize } from '@gltf-transform/functions';
           import { MeshoptDecoder } from 'meshoptimizer';
           await MeshoptDecoder.ready;
           const io = new NodeIO()
-            .registerExtensions([EXTMeshoptCompression])
+            .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
             .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
           for (const input of process.argv.slice(2)) {
             const document = await io.read(input);
             await document.transform(dequantize());
             for (const extension of document.getRoot().listExtensionsUsed()) {
-              if (extension.extensionName === 'EXT_meshopt_compression') extension.dispose();
+              if (extension.extensionName === 'EXT_meshopt_compression' || extension.extensionName === 'KHR_mesh_quantization') extension.dispose();
             }
             const output = input + '.godot.glb';
             await io.write(output, document);
