@@ -493,4 +493,4 @@ jobs:
 
 
 # Regression: imported GT paint follows the selected car profile.
-# World rebuild validation: terrain, vegetation, spectator crowd, wet surface, rain and race countdown regressions.
+# Circuit overhaul validation: imported CC0 world assets, track physics, pit lane, AI, weather and racing flow.
