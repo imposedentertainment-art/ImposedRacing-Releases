@@ -358,7 +358,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --script res://tests/logic_smoke.gd 2>&1 | tee build/gameplay-logic-tests.log
+          timeout --signal=TERM --kill-after=15s 240s godot --headless --path . --script res://tests/logic_smoke.gd 2>&1 | tee build/gameplay-logic-tests.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:|WARNING: ObjectDB instances leaked at exit" build/gameplay-logic-tests.log; then
             echo "::error::Gameplay logic regression checks failed."
             exit 1
@@ -514,3 +514,6 @@ jobs:
 # Keep headless renderer untouched; graphics profile data and effects are tested independently.
 # Run graphics-profile assertions on an isolated SubViewport, not the root window.
 # Preserve the existing signing certificate; never publish the Store manifest from an unapproved build.
+
+# Avoid rebuilding full world scenes for spline-only layout checks; retain full build validation for the selected circuit.
+# Bound the gameplay test process so a headless physics regression cannot occupy the runner indefinitely.
