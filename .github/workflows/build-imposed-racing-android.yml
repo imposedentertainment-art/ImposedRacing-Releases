@@ -511,4 +511,5 @@ jobs:
 # Imposed Racing 1.3.1: real graphics profiles, regression coverage, single signed release APK.
 # Final 1.3.1 pass includes optional tyre inventory semantics and updated automated coverage.
 # Graphics profile tests compare floating-point scales with tolerance.
+# Run graphics-profile assertions on an isolated SubViewport, not the root window.
 # Preserve the existing signing certificate; never publish the Store manifest from an unapproved build.
