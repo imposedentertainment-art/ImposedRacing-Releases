@@ -1,13 +1,13 @@
 {
-  "version": "1.2.3",
-  "versionCode": 7,
+  "version": "1.3.1",
+  "versionCode": 10,
   "packageName": "com.imposedentertainment.racing",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedRacing-Releases/releases/download/v1.2.3/ImposedRacing-1.2.3.apk",
-  "sha256": "fb16a9ff7b3f223415688de8b33dff759ce31713abe494989b4bc4128a9dae79",
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedRacing-Releases/releases/download/v1.3.1/ImposedRacing-1.3.1.apk",
+  "sha256": "52453479591f1e2d19552299a09ef23f650a14d49b1182be1950cb8e590ad8f7",
   "certificateSha256": "11DA22642C65F142848A39D27C6FF0FF75B00737913FD406FD1ED8FC1ECF8481",
   "developer": "Imposed Entertainment",
   "architecture": "arm64-v8a",
   "releaseChannel": "test",
-  "releaseNotes": "Previous Imposed Racing test build. The next major world and gameplay rebuild is in development.",
-  "publishedAt": "2026-12-10T21:23:33Z"
+  "releaseNotes": "Imposed Racing 1.3.1. Single release-mode Android APK signed with the established Imposed Racing certificate. Includes redesigned circuits, detailed CC0 environment, pit strategy, weather response and revised race AI.",
+  "publishedAt": "2026-12-18T18:12:41Z"
 }
