@@ -517,3 +517,5 @@ jobs:
 
 # Avoid rebuilding full world scenes for spline-only layout checks; retain full build validation for the selected circuit.
 # Bound the gameplay test process so a headless physics regression cannot occupy the runner indefinitely.
+
+# Source spline helper indentation corrected before final 1.3.1 CI validation.
