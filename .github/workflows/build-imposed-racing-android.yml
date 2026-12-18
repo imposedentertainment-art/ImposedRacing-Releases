@@ -523,3 +523,5 @@ jobs:
 # Re-run after removing the invalid RefCounted Environment.free() call from gameplay tests.
 
 # Ensure the uploaded artifact label matches the APK's 1.3.1 manifest version.
+
+# Assert Northstar's authored peak assets; the ridge assets belong to Alder.
