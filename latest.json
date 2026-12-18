@@ -7,7 +7,7 @@
   "certificateSha256": "11DA22642C65F142848A39D27C6FF0FF75B00737913FD406FD1ED8FC1ECF8481",
   "developer": "Imposed Entertainment",
   "architecture": "arm64-v8a",
-  "releaseChannel": "test",
-  "releaseNotes": "Imposed Racing 1.3.1. Single release-mode Android APK signed with the established Imposed Racing certificate. Includes redesigned circuits, detailed CC0 environment, pit strategy, weather response and revised race AI.",
+  "releaseChannel": "stable",
+  "releaseNotes": "Imposed Racing 1.3.1. Stable release. Single release-mode Android APK signed with the established Imposed Racing certificate. Includes redesigned circuits, detailed CC0 environment, pit strategy, weather response and revised race AI.",
   "publishedAt": "2026-12-18T18:12:41Z"
 }
