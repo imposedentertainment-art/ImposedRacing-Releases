@@ -454,7 +454,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: imposed-racing-v1.3.0-release-apk
+          name: imposed-racing-v1.3.1-release-apk
           path: |
             source/build/ImposedRacing.apk
             source/build/ImposedRacing.apk.sha256
@@ -521,3 +521,5 @@ jobs:
 # Source spline helper indentation corrected before final 1.3.1 CI validation.
 
 # Re-run after removing the invalid RefCounted Environment.free() call from gameplay tests.
+
+# Ensure the uploaded artifact label matches the APK's 1.3.1 manifest version.
